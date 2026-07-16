@@ -1,0 +1,35 @@
+services:
+  backend:
+    build: ./backend
+    container_name: sandbox_bold-lake-dn4h_backend
+    restart: always
+    environment:
+      - DEBUG=False
+      - ALLOWED_HOSTS=bold-lake-dn4h.sandbox.architeq.tech
+    networks:
+      - architeq_network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.bold-lake-dn4h-api.rule=Host(`bold-lake-dn4h.sandbox.architeq.tech`) && PathPrefix(`/api`)"
+      - "traefik.http.routers.bold-lake-dn4h-api.entrypoints=websecure"
+      - "traefik.http.routers.bold-lake-dn4h-api.tls.certresolver=myresolver"
+      - "traefik.http.services.bold-lake-dn4h-api.loadbalancer.server.port=8000"
+
+  frontend:
+    build: ./frontend
+    container_name: sandbox_bold-lake-dn4h_frontend
+    restart: always
+    environment:
+      - NEXT_PUBLIC_API_URL=https://bold-lake-dn4h.sandbox.architeq.tech
+    networks:
+      - architeq_network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.bold-lake-dn4h.rule=Host(`bold-lake-dn4h.sandbox.architeq.tech`)"
+      - "traefik.http.routers.bold-lake-dn4h.entrypoints=websecure"
+      - "traefik.http.routers.bold-lake-dn4h.tls.certresolver=myresolver"
+      - "traefik.http.services.bold-lake-dn4h.loadbalancer.server.port=3000"
+
+networks:
+  architeq_network:
+    external: true
